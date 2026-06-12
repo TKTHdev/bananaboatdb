@@ -1,0 +1,12 @@
+# Go build artifacts
+*.exe
+*.test
+*.out
+
+# Test/scratch database directories
+/tmp-*
+*.bananaboat-test/
+
+# Editor
+.vscode/
+.idea/
