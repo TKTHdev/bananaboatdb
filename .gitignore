@@ -6,6 +6,8 @@
 # Test/scratch database directories
 /tmp-*
 *.bananaboat-test/
+/bananaboat-data/
+/mydata/
 
 # Editor
 .vscode/
