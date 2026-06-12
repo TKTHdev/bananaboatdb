@@ -1,0 +1,2 @@
+# Keep LF line endings for source files (avoids CRLF churn on Windows/WSL).
+* text=auto eol=lf
