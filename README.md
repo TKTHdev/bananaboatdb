@@ -8,17 +8,23 @@ Implementation*. The port is being done bottom-up, layer by layer:
 
 | Layer | Package | Status |
 |-------|---------|--------|
-| Block file I/O | `file` | in progress |
-| Write-ahead log | `log` | todo |
-| Buffer pool | `buffer` | todo |
-| Concurrency control | `concurrency` | todo |
-| Transactions + recovery + checkpoints | `tx` | todo |
-| Record manager | `record` | todo |
-| Metadata catalog | `metadata` | todo |
-| Scans + predicates | `query` | todo |
-| SQL parser | `parse` | todo |
-| Query/update planner | `plan` | todo |
-| `SimpleDB` facade | `bananaboatdb` | todo |
+| Block file I/O | `file` | done |
+| Write-ahead log | `log` | done |
+| Buffer pool (7 replacement policies) | `buffer` | done |
+| Concurrency control (wait-die, wound-wait) | `concurrency` | done |
+| Transactions + recovery + checkpoints | `tx` | done |
+| Record manager | `record` | done |
+| Scans + predicates (incl. `TableScan`) | `query` | done |
+| Metadata catalog | `metadata` | done |
+| SQL parser | `parse` | done |
+| Query/update planner | `plan` | done |
+| `SimpleDB` facade | `bananaboatdb` | done |
+
+> **Package ordering note:** unlike the C# namespaces, two groups had to merge to
+> keep Go's import graph acyclic. `TableScan` lives in `query` (not `record`) so
+> the scan interface, predicates, and concrete scans form one package; and the
+> recovery manager + log records live with `Transaction` in `tx`. The `query`
+> package is built before `metadata` (which depends on `TableScan`).
 
 ## Design notes
 
