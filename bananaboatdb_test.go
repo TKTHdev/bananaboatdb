@@ -89,6 +89,69 @@ func TestEndToEndCreateInsertSelect(t *testing.T) {
 	}
 }
 
+// selectWhere runs an arbitrary WHERE clause over the student table and returns
+// the matching student names.
+func selectWhere(t *testing.T, db *SimpleDB, where string) []string {
+	t.Helper()
+	tr, err := db.NewTx()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer tr.Commit()
+	p, err := db.Planner().CreateQueryPlan("select sname from student where "+where, tr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s, err := p.Open()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	var names []string
+	for {
+		ok, err := s.Next()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !ok {
+			break
+		}
+		name, err := s.GetString("sname")
+		if err != nil {
+			t.Fatal(err)
+		}
+		names = append(names, name)
+	}
+	return names
+}
+
+func TestEndToEndComparisonOperators(t *testing.T) {
+	db, err := Open(filepath.Join(t.TempDir(), "db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+
+	seedStudents(t, db) // amy 2024, bob 2025, cy 2024, dee 2026
+
+	cases := []struct {
+		where string
+		want  int
+	}{
+		{"gradyear > 2024", 2},  // bob, dee
+		{"gradyear >= 2025", 2}, // bob, dee
+		{"gradyear < 2025", 2},  // amy, cy
+		{"gradyear <= 2024", 2}, // amy, cy
+		{"gradyear <> 2024", 2}, // bob, dee
+		{"gradyear != 2026", 3}, // amy, bob, cy
+	}
+	for _, c := range cases {
+		if got := selectWhere(t, db, c.where); len(got) != c.want {
+			t.Errorf("where %q: got %v (%d rows), want %d", c.where, got, len(got), c.want)
+		}
+	}
+}
+
 func TestEndToEndPersistsAcrossReopen(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "db") // created fresh on first Open
 

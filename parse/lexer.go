@@ -76,6 +76,46 @@ func (l *Lexer) EatStringConstant() (string, error) {
 	return s, nil
 }
 
+// MatchOp reports whether the current token starts a comparison operator
+// (one of = < > !).
+func (l *Lexer) MatchOp() bool {
+	switch l.tok.ttype {
+	case '=', '<', '>', '!':
+		return true
+	default:
+		return false
+	}
+}
+
+// EatOp consumes a comparison operator and returns its textual form. It accepts
+// the one-character operators =, <, > and the two-character operators <=, >=,
+// <>, !=. A lone ! is a syntax error.
+//
+// Because the underlying tokenizer does not preserve inter-token whitespace, a
+// spaced form such as "< =" is also accepted as "<="; this minor imprecision is
+// acceptable for this educational engine.
+func (l *Lexer) EatOp() (string, error) {
+	first := l.tok.ttype
+	switch first {
+	case '=', '<', '>', '!':
+	default:
+		return "", ErrBadSyntax
+	}
+	l.tok.nextToken()
+	switch {
+	case l.tok.ttype == '=' && (first == '<' || first == '>' || first == '!'):
+		l.tok.nextToken()
+		return string(rune(first)) + "=", nil
+	case first == '<' && l.tok.ttype == '>':
+		l.tok.nextToken()
+		return "<>", nil
+	case first == '!':
+		return "", ErrBadSyntax
+	default:
+		return string(rune(first)), nil
+	}
+}
+
 // EatKeyword consumes the current token if it matches the keyword.
 func (l *Lexer) EatKeyword(w string) error {
 	if !l.MatchKeyword(w) {

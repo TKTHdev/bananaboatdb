@@ -14,7 +14,7 @@ Implementation*. The port is being done bottom-up, layer by layer:
 | Concurrency control (wait-die, wound-wait) | `concurrency` | done |
 | Transactions + recovery + checkpoints | `tx` | done |
 | Record manager | `record` | done |
-| Scans + predicates (incl. `TableScan`) | `query` | done |
+| Scans + predicates (`=`, `<>`/`!=`, `<`, `<=`, `>`, `>=`; incl. `TableScan`) | `query` | done |
 | Metadata catalog | `metadata` | done |
 | SQL parser | `parse` | done |
 | Query/update planner | `plan` | done |
@@ -33,6 +33,13 @@ Implementation*. The port is being done bottom-up, layer by layer:
   `BadSyntaxError`).
 - **On-disk format** matches AyeAyeDB: little-endian primitives, ASCII null-terminated
   strings, 4-byte length-prefixed byte arrays.
+
+## SQL notes
+
+- **`WHERE` predicates** support the comparison operators `=`, `<>` (also spelled
+  `!=`), `<`, `<=`, `>`, `>=`. Terms are combined with `AND` only; `OR`, `NOT`,
+  and parentheses are not yet supported. Ordering operators rely on same-type
+  values (no implicit int/string coercion).
 
 ## Out of scope (for now)
 

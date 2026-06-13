@@ -134,6 +134,49 @@ func TestParseCreateViewAndIndex(t *testing.T) {
 	}
 }
 
+func TestParseComparisonOperators(t *testing.T) {
+	// Every comparison operator should parse and round-trip through String().
+	cases := map[string]string{
+		"select a from t where a = 5":  "select a from t where a=5",
+		"select a from t where a <> 5": "select a from t where a<>5",
+		"select a from t where a != 5": "select a from t where a<>5", // != normalizes to <>
+		"select a from t where a < 5":  "select a from t where a<5",
+		"select a from t where a <= 5": "select a from t where a<=5",
+		"select a from t where a > 5":  "select a from t where a>5",
+		"select a from t where a >= 5": "select a from t where a>=5",
+	}
+	for in, want := range cases {
+		qd, err := NewParser(in).Query()
+		if err != nil {
+			t.Fatalf("%q: %v", in, err)
+		}
+		if got := qd.String(); got != want {
+			t.Errorf("%q round-tripped to %q, want %q", in, got, want)
+		}
+	}
+}
+
+func TestParseViewWithComparison(t *testing.T) {
+	// A view's definition is reconstructed via QueryData.String(); the operator
+	// must survive serialization.
+	p := NewParser("create view v as select a from t where a > 5")
+	cmd, err := p.UpdateCmd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	vd := cmd.(*CreateViewData)
+	if vd.ViewDef() != "select a from t where a>5" {
+		t.Errorf("view def = %q", vd.ViewDef())
+	}
+}
+
+func TestParseLoneBangIsError(t *testing.T) {
+	p := NewParser("select a from t where a ! 5")
+	if _, err := p.Query(); !errors.Is(err, ErrBadSyntax) {
+		t.Errorf("expected ErrBadSyntax for lone '!', got %v", err)
+	}
+}
+
 func TestParseBadSyntax(t *testing.T) {
 	p := NewParser("select from") // missing field list
 	if _, err := p.Query(); !errors.Is(err, ErrBadSyntax) {
