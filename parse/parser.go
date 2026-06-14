@@ -49,20 +49,26 @@ func (p *Parser) Expression() (*query.Expression, error) {
 	return query.NewConstExpression(c), nil
 }
 
-// Term parses a single equality term of the form expr = expr.
+// Term parses a single comparison term of the form expr <op> expr, where <op>
+// is one of = <> != < <= > >=.
 func (p *Parser) Term() (*query.Term, error) {
 	lhs, err := p.Expression()
 	if err != nil {
 		return nil, err
 	}
-	if err := p.lex.EatDelim('='); err != nil {
+	opStr, err := p.lex.EatOp()
+	if err != nil {
 		return nil, err
+	}
+	op, ok := query.ParseCompOp(opStr)
+	if !ok {
+		return nil, ErrBadSyntax
 	}
 	rhs, err := p.Expression()
 	if err != nil {
 		return nil, err
 	}
-	return query.NewTerm(lhs, rhs), nil
+	return query.NewTermOp(lhs, op, rhs), nil
 }
 
 // Predicate parses a conjunction of AND-separated terms.
