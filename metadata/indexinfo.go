@@ -1,6 +1,7 @@
 package metadata
 
 import (
+	"github.com/TKTHdev/bananaboatdb/index"
 	"github.com/TKTHdev/bananaboatdb/record"
 	"github.com/TKTHdev/bananaboatdb/tx"
 )
@@ -27,6 +28,11 @@ func NewIndexInfo(idxname, fldname string, tblSchema *record.Schema, t *tx.Trans
 	}
 	ii.idxLayout = ii.createIdxLayout()
 	return ii
+}
+
+// Open opens this index, returning an index.Index for searching and updating it.
+func (ii *IndexInfo) Open() index.Index {
+	return index.NewHashIndex(ii.tx, ii.idxname, ii.idxLayout)
 }
 
 // BlocksAccessed estimates the block accesses required to search the index.
