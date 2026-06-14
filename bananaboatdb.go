@@ -76,7 +76,7 @@ func OpenWith(dirname string, blocksize, buffsize int) (*SimpleDB, error) {
 	if err != nil {
 		return nil, err
 	}
-	planner := plan.NewPlanner(plan.NewBasicQueryPlanner(mdm), plan.NewBasicUpdatePlanner(mdm))
+	planner := plan.NewPlanner(plan.NewBasicQueryPlanner(mdm), plan.NewIndexUpdatePlanner(mdm))
 	if err := t.Commit(); err != nil {
 		return nil, err
 	}
